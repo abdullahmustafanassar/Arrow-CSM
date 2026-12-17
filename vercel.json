@@ -12,6 +12,10 @@
     {
       "source": "/healthz",
       "destination": "/api/index?path=healthz"
+    },
+    {
+      "source": "/readyz",
+      "destination": "/api/index?path=readyz"
     }
   ]
 }
