@@ -5,10 +5,10 @@ import {readFileSync} from 'node:fs';
 import {previewTicketStore} from './lib/preview-turso.mjs';
 const subject='Synthetic billing question';
 const fixture={requestKey:'same-request',category:'billing',subject,body:'Fictional record'};
-const env={VERCEL_ENV:'preview',CSM_STAGE_WRITES:'1',CSM_STAGE_TURSO_URL:'libsql://arrow-csm-staging-fictional.turso.io',CSM_PRODUCTION_TURSO_HOST:'arrow-csm-fictional.turso.io',CSM_STAGE_TURSO_TOKEN:'sample-test-token'};
+const env={VERCEL_ENV:'preview',CSM_STAGE_WRITES:'1',CSM_STAGE_TURSO_URL:'libsql://arrow-csm-staging-celestial-gemini-tptxf5.aws-eu-central-1.turso.io',CSM_STAGE_TURSO_HOST:'arrow-csm-staging-celestial-gemini-tptxf5.aws-eu-central-1.turso.io',CSM_PRODUCTION_TURSO_HOST:'arrow-csm-fictional.turso.io',CSM_STAGE_TURSO_TOKEN:'sample-test-token'};
 const c={tenantId:'a',principalId:'customer'},a={tenantId:'a',principalId:'agent'},b={tenantId:'b',principalId:'agent'};
 test('production, missing opt-in, wrong host, and production database never construct a writer',()=>{
- for (const patch of [{VERCEL_ENV:'production'},{VERCEL_ENV:'development'},{CSM_STAGE_WRITES:'0'},{CSM_STAGE_TURSO_URL:'libsql://arrow-csm-fictional.turso.io'},{CSM_PRODUCTION_TURSO_HOST:'arrow-csm-staging-fictional.turso.io'},{CSM_STAGE_TURSO_URL:'https://arrow-csm-staging-fictional.turso.io.evil.invalid'},{CSM_STAGE_TURSO_TOKEN:''},{CSM_PRODUCTION_TURSO_HOST:''}]){
+ for (const patch of [{VERCEL_ENV:'production'},{VERCEL_ENV:'development'},{CSM_STAGE_WRITES:'0'},{CSM_STAGE_TURSO_URL:'libsql://arrow-csm-fictional.turso.io'},{CSM_PRODUCTION_TURSO_HOST:'arrow-csm-staging-celestial-gemini-tptxf5.aws-eu-central-1.turso.io'},{CSM_STAGE_TURSO_URL:'https://arrow-csm-staging-other.aws-eu-central-1.turso.io'},{CSM_STAGE_TURSO_HOST:''},{CSM_STAGE_TURSO_URL:'https://arrow-csm-staging-fictional.turso.io.evil.invalid'},{CSM_STAGE_TURSO_TOKEN:''},{CSM_PRODUCTION_TURSO_HOST:''}]){
   assert.equal(previewTicketStore({env:{...env,...patch},request:()=>assert.fail('network called')}),null);
  }
 });
@@ -17,7 +17,7 @@ test('closest staging entry point runs ticket lifecycle through Turso protocol m
  database.exec("INSERT INTO csm_tenants VALUES('a'),('b');INSERT INTO csm_memberships VALUES('a','customer','customer',1),('a','agent','agent',1),('b','agent','agent',1)");
  let calls=0;let fail=false;
  const workflow=previewTicketStore({env,request:async (url,req)=>{
-  calls++;assert.equal(url.href,'https://arrow-csm-staging-fictional.turso.io/v2/pipeline');assert.equal(req.redirect,'error');assert.equal(req.headers.authorization,'Bearer sample-test-token');
+  calls++;assert.equal(url.href,'https://arrow-csm-staging-celestial-gemini-tptxf5.aws-eu-central-1.turso.io/v2/pipeline');assert.equal(req.redirect,'error');assert.equal(req.headers.authorization,'Bearer sample-test-token');
   const [fk,execute,close]=JSON.parse(req.body).requests;
   assert.equal(fk.stmt.sql,'PRAGMA foreign_keys = ON');assert.equal(close.type,'close');
   if(fail)return Response.json({results:[{}, {type:'error',error:{message:'do not expose vendor details'}},{}]});
