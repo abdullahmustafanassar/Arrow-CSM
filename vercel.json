@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/ar",
+      "destination": "/api/index?lang=ar"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/index?path=healthz"
+    }
+  ]
+}
