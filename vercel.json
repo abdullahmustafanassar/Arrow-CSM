@@ -16,6 +16,10 @@
     {
       "source": "/readyz",
       "destination": "/api/index?path=readyz"
+    },
+    {
+      "source": "/preview/tickets",
+      "destination": "/api/index?path=preview-tickets"
     }
   ]
 }
