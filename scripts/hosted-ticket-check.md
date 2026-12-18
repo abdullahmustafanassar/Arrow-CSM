@@ -1,0 +1,8 @@
+# Arrow CSM: one-time hosted ticket smoke test
+The Vercel Preview build opens a loopback-only HTTP listener on the same handler used by the app. The harness signs short-lived fictional reviewer identities, checks missing identity, role mismatch, repeat submission, cross-organization read/claim denial, owner-agent claim and resolution, and customer readback. The Turso adapter's transport shares a single open transaction; there is no commit path. Verify all three audit transitions before rollback, then require zero rows across all four tables in a fresh connection. The staging database must already have the reviewed schema and contain no records. No new database or paid plan is required.
+
+This tests the application handler and authorized staging database as part of a hosted build, not Vercel's externally routed function or a browser sign-in. No reviewer route is published or activated. The output is a static placeholder. The embedded requester maps only temporary synthetic principals, and never forwards credentials to any other host. A timed-out/network-interrupted run must not be retried until the four table counts are independently confirmed zero.
+
+For the optional real-service run, use only a one-day read/write token for arrow-csm-staging in the branch-specific Vercel Preview variable CSM_ONEOFF_TICKET_TOKEN for ops/csm-staging-ticket-check. Do not put it in Production, general Preview, or source control. Confirm successful logs and empty counts independently, then remove the temporary environment variable. This does not change the production release.
+
+Run `node --test` for the local SQLite/Turso wire-protocol regression checks.
