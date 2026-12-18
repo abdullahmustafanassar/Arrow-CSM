@@ -1,25 +1,5 @@
 {
   "framework": null,
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/ar",
-      "destination": "/api/index?lang=ar"
-    },
-    {
-      "source": "/healthz",
-      "destination": "/api/index?path=healthz"
-    },
-    {
-      "source": "/readyz",
-      "destination": "/api/index?path=readyz"
-    },
-    {
-      "source": "/preview/tickets",
-      "destination": "/api/index?path=preview-tickets"
-    }
-  ]
+  "buildCommand": "node scripts/build-stage-once.mjs",
+  "outputDirectory": "csm-stage-output"
 }
