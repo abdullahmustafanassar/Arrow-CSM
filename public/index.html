@@ -1,0 +1,105 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Track customer requests from intake to resolution in one workspace."><title>Arrow CSM | Customer Service Management</title><style>:root{color-scheme:light dark}body{font:1.0625rem/1.65 system-ui,sans-serif;margin:0;color:#231744;background:#f7f2ff}main{width:min(52rem,calc(100% - 2.5rem));margin:4rem auto;padding-block:1rem}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}a{color:inherit}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.1;margin-block:.5rem}ul{padding-inline-start:1.35rem}.status{font-weight:700;color:#6130a4}@media(prefers-color-scheme:dark){body{background:#151020;color:#f4edff}.status{color:#c5a7fb}}</style><style>summary{cursor:pointer;text-decoration:underline}details button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:.3rem;padding:.35rem .55rem;font:inherit}details button[aria-pressed=true]{font-weight:700}</style></head><body><main><header><strong>Arrow CSM</strong><a href="/ar">العربية</a></header><p class="status">In development</p><h1>Customer Service Management</h1><p>Track customer requests from intake to resolution in one workspace.</p><ul><li>Ticket intake and queues</li><li>Routing and service levels</li><li>Customer self-service</li><li>Knowledge base and reporting</li></ul><p>This page introduces Arrow CSM. Sign-in and ticket submission are not available yet.</p><details data-analytics-controls hidden><summary>Analytics preferences</summary><p>We use Google Analytics to count visits to public pages only if you allow it.</p><div><button type="button" data-analytics-allow aria-pressed="false">Allow analytics</button> <button type="button" data-analytics-deny aria-pressed="true">Keep analytics off</button></div><p data-analytics-status aria-live="polite">Analytics is off.</p></details></main><script>(() => {
+  'use strict';
+  const origin = 'https://csm.arrowsolutions-eg.com';
+  const measurement = 'G-Y5G6MC1ZS7';
+  const key = 'arrow-csm-analytics:v1';
+  const disable = 'ga-disable-' + measurement;
+  const path = window.location.pathname;
+  if (window.location.origin !== origin || !['/', '/ar'].includes(path)) return;
+
+  const controls = document.querySelector('[data-analytics-controls]');
+  const allow = document.querySelector('[data-analytics-allow]');
+  const deny = document.querySelector('[data-analytics-deny]');
+  const status = document.querySelector('[data-analytics-status]');
+  if (!controls || !allow || !deny || !status) return;
+  const ar = path === '/ar';
+  const permitted = () => !window.location.href.split("#", 1)[0].includes("?") && navigator.globalPrivacyControl !== true
+    && navigator.doNotTrack !== '1' && window.doNotTrack !== '1';
+  const getPreference = () => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  const setPreference = value => {
+    try { localStorage.setItem(key, value); return getPreference() === value; }
+    catch { return false; }
+  };
+  let active = false;
+  let analyticsScript;
+  const reflect = allowed => {
+    controls.hidden = false;
+    allow.disabled = !permitted();
+    allow.setAttribute('aria-pressed', String(allowed));
+    deny.setAttribute('aria-pressed', String(!allowed));
+    status.textContent = allowed
+      ? (ar ? 'الإحصاءات قيد التشغيل.' : 'Analytics is on.')
+      : (ar ? 'الإحصاءات متوقفة.' : 'Analytics is off.');
+  };
+  const stop = () => {
+    window[disable] = true;
+    if (active) {
+      window.gtag('consent', 'update', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      analyticsScript?.remove();
+    }
+    // Prefix and path match this app’s host-only cookies; other Arrow websites are untouched.
+    for (const pair of document.cookie.split(';')) {
+      const name = pair.trim().split('=', 1)[0];
+      if (/^acs_ga(?:_[A-Za-z0-9]+)?$/.test(name)) {
+        document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+      }
+    }
+    active = false;
+    reflect(false);
+  };
+  const start = () => {
+    if (active || !permitted() || getPreference() !== 'allow') return;
+    window[disable] = false;
+    active = true;
+    const fields = {
+      page_location: origin + path,
+      page_referrer: '',
+      page_title: '',
+      ignore_referrer: true,
+    };
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    const gtag = window.gtag;
+    gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+    gtag('set', {...fields, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+    gtag('js', new Date());
+    gtag('config', measurement, {
+      ...fields, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      cookie_domain: 'none', cookie_prefix: 'acs', cookie_path: '/', cookie_flags: 'SameSite=Lax;Secure', cookie_expires: 60 * 60 * 24 * 90,
+    });
+    gtag('event', 'page_view', {...fields, send_to: measurement});
+    analyticsScript = document.createElement('script');
+    analyticsScript.async = true;
+    analyticsScript.referrerPolicy = 'no-referrer';
+    analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurement;
+    document.head.appendChild(analyticsScript);
+    reflect(true);
+  };
+  window[disable] = true;
+  allow.addEventListener('click', () => {
+    if (permitted() && setPreference('allow')) {
+      // After revocation the already-loaded external library cannot be unloaded reliably.
+      // A clean document is required before turning collection on again.
+      if (analyticsScript) window.location.reload();
+      else start();
+    }
+  });
+  deny.addEventListener('click', () => {
+    if (!setPreference('deny')) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+    stop();
+  });
+  window.addEventListener('storage', event => {
+    if ((event.key === key || event.key === null) && getPreference() !== 'allow') stop();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && (!permitted() || getPreference() !== 'allow')) stop();
+  });
+  reflect(false);
+  start();
+})();
+</script></body></html>
