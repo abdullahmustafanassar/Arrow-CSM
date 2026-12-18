@@ -19,9 +19,9 @@ test('CSM serves only the two static analytics landings and retains health/readi
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
  const config=JSON.parse(read('./vercel.json'));
  assert.equal(config.trailingSlash,false);
- assert.equal(config.cleanUrls,true);
+ assert.equal(config.cleanUrls,undefined);
  assert.equal(config.outputDirectory,'public');
- assert.deepEqual(config.rewrites,[{source:'/healthz',destination:'/api/index?path=healthz'},{source:'/readyz',destination:'/api/index?path=readyz'}]);
+ assert.deepEqual(config.rewrites,[{source:'/ar',destination:'/ar.html'},{source:'/healthz',destination:'/api/index?path=healthz'},{source:'/readyz',destination:'/api/index?path=readyz'}]);
  for(const [route,file,locale] of [['/','index','en'],['/ar','ar','ar']]){
   const html=read('./public/'+file+'.html');
   assert.match(html,new RegExp('lang="'+locale+'"'));

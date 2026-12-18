@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/ar",
+      "destination": "/ar.html"
+    },
+    {
       "source": "/healthz",
       "destination": "/api/index?path=healthz"
     },
@@ -188,6 +192,5 @@
         }
       ]
     }
-  ],
-  "cleanUrls": true
+  ]
 }
