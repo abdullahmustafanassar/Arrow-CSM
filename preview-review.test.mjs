@@ -18,10 +18,10 @@ test('reviewer HTTP entry is preview-only and creates, routes, resolves real SQL
  const server=createServer(createHandler({env,makeStore:()=>store}));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
  const sign=(sub,patch={},k=key)=>{const p=encode({alg:'HS256',typ:'JWT'})+'.'+encode({iss:'arrow-csm-review',aud:'arrow-csm-preview-tickets',sub,iat:now-1,exp:now+60,...patch});return p+'.'+createHmac('sha256',k).update(p).digest('base64url');};
- const post=(token,x,hostname=host,path='/preview/tickets')=>new Promise((resolve,reject)=>{
+ const post=(token,x,hostname=host,path='/preview/tickets',method='POST',origin)=>new Promise((resolve,reject)=>{
   const body=JSON.stringify(x);
-  const r=request({hostname:'127.0.0.1',port:server.address().port,path,method:'POST',headers:{host:hostname,'content-type':'application/json','content-length':Buffer.byteLength(body),...(token?{authorization:'Bearer '+token}:{})}},res=>{
-   const out=[];res.on('data',x=>out.push(x));res.on('end',()=>resolve({status:res.statusCode,body:JSON.parse(Buffer.concat(out)).valueOf()}));
+  const r=request({hostname:'127.0.0.1',port:server.address().port,path,method,headers:{host:hostname,...(origin?{origin}:{}),'content-type':'application/json','content-length':Buffer.byteLength(body),...(token?{authorization:'Bearer '+token}:{})}},res=>{
+   const out=[];res.on('data',x=>out.push(x));res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:out.length?JSON.parse(Buffer.concat(out)).valueOf():null}));
   });r.on('error',reject);r.end(body);
  });
  const input={action:'submit',requestKey:'new',category:'billing',subject:'Fictional request',body:'Test only'};
@@ -34,7 +34,18 @@ test('reviewer HTTP entry is preview-only and creates, routes, resolves real SQL
  assert.equal((await post(c,{...input,tenantId:'fixture-beacon'})).status,400);
  assert.equal((await post(a,input)).status,403);
  assert.equal((await post(c,{...input,body:'x'.repeat(8500)})).status,400);
- const result=await post(c,input);assert.equal(result.status,201);const ticketId=result.body.ticketId;
+ for(const path of ['/preview/tickets','/api/index?path=preview-tickets']){
+  const options=await post(c,null,host,path,'OPTIONS');
+  assert.equal(options.status,405);assert.equal(options.headers.allow,'POST');
+  assert.equal(options.headers['cache-control'],'no-store');
+  assert.equal(options.headers['access-control-allow-origin'],undefined);
+  const head=await post(c,null,host,path,'HEAD');
+  assert.equal(head.status,405);assert.equal(head.headers.allow,'POST');assert.equal(head.body,null);
+  const cross=await post(c,input,host,path,'POST','https://unrelated.example');
+  assert.equal(cross.status,403);assert.equal(cross.headers['access-control-allow-origin'],undefined);
+ }
+ assert.equal(db.prepare('SELECT count(*) AS total FROM csm_tickets').get().total,0);
+ const result=await post(c,input,host,'/api/index?path=preview-tickets','POST','https://'+host);assert.equal(result.status,201);const ticketId=result.body.ticketId;
  assert.equal((await post(c,input)).body.ticketId,ticketId);
  assert.equal((await post(b,{action:'read',ticketId})).status,404);
  assert.equal((await post(b,{action:'claim',ticketId})).status,404);
