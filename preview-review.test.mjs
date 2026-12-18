@@ -34,11 +34,18 @@ test('reviewer HTTP entry is preview-only and creates, routes, resolves real SQL
  assert.equal((await post(c,{...input,tenantId:'fixture-beacon'})).status,400);
  assert.equal((await post(a,input)).status,403);
  assert.equal((await post(c,{...input,body:'x'.repeat(8500)})).status,400);
+ assert.equal((await post(null,{action:'list'})).status,401);
+ assert.equal((await post(a,{action:'list'})).status,400);
+ assert.equal((await post(c,{action:'list',tenantId:'fixture-beacon'})).status,400);
  const result=await post(c,input);assert.equal(result.status,201);const ticketId=result.body.ticketId;
  assert.equal((await post(c,input)).body.ticketId,ticketId);
+ assert.equal((await post(c,{action:'list'})).body.tickets[0].ticket_id,ticketId);
+ assert.equal((await post(a,{action:'list',category:'billing'})).body.tickets[0].ticket_id,ticketId);
+ assert.deepEqual((await post(b,{action:'list',category:'billing'})).body.tickets,[]);
  assert.equal((await post(b,{action:'read',ticketId})).status,404);
  assert.equal((await post(b,{action:'claim',ticketId})).status,404);
  assert.equal((await post(a,{action:'claim',ticketId})).status,200);
+ assert.deepEqual((await post(a,{action:'list',category:'billing'})).body.tickets,[]);
  assert.equal((await post(a,{action:'resolve',ticketId,note:'Fictional outcome'})).status,200);
  assert.equal((await post(c,{action:'read',ticketId},host,'/api/index?path=preview-tickets')).body.ticket.resolution,'Fictional outcome');
 });
