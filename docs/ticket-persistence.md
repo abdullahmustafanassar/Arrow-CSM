@@ -17,3 +17,5 @@ Keep Vercel Preview SSO enabled. The application does not issue tokens or offer 
 - `{action:"list"}` lists only the active customer's own tickets, including claimed and resolved tickets. Each response omits ticket bodies, resolution text and assignee IDs; detail still uses the existing authorized read action.
 - Pass the response's `nextCursor` unchanged with the same filters to request the next page. Ordering is newest creation time first, with ticket ID as a stable tie-breaker. A page returns at most 20 results. Active membership is checked again in each SQL statement.
 - No migration is required. This does not create a customer sign-in screen or change production. Tests use local SQLite and a Turso HTTP protocol fixture; verify the deployed handler against isolated Turso before enabling the pilot.
+
+- An agent can submit `{action:"list",category:"billing",queue:"mine"}` for currently claimed tickets assigned to their own active session, using the same page and field limits. The filter does not change the public site or grant access to another assignee's queue.
